@@ -9,7 +9,7 @@ Everything runs on the phone: no server, no account. Built 2026-10-17.
   cards, compact cards, YouTube cards with view counts, Reddit/HN cards with comment links, OzBargain
   deal cards with price/votes/expiry, and "Full coverage" grouping of the same story from several
   sources. Chips for For you / Latest / Videos / Unread and each followed topic. Pull to refresh,
-  "N new stories" button, swipe right to save and left to hide, long-press or ⋮ for the menu.
+  "N new stories" button, long-press or ⋮ for the menu (save, hide and the blocking options).
 - **Blocking** (Filters tab and the ⋮ menu): X/Twitter posts (on by default), stories about X posts,
   other social media, YouTube Shorts, all videos, paywalled sites, clickbait, deal articles,
   picture-less stories, whole source types (Reddit, YouTube, Google News…), any site, any source,

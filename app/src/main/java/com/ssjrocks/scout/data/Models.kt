@@ -96,7 +96,6 @@ data class Settings(
     val dynamicColor: Boolean = false,
     val textScale: Float = 1f,
     val compactCards: Boolean = false,
-    val swipeActions: Boolean = true,
     // Reading
     val openIn: String = "tab", // tab, reader, browser
     val youtubeApp: Boolean = true,

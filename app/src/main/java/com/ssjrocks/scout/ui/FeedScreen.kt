@@ -120,8 +120,6 @@ fun FeedScreen(vm: MainViewModel, padding: PaddingValues) {
         openUrl = { url -> Links.open(ctx, url, s, dark) },
         like = { e -> vm.repo.toggleLike(e) },
         share = { e -> Links.share(ctx, e.item.title, e.item.link) },
-        save = { e -> vm.toggleSave(e) },
-        hide = { e -> vm.hide(e) },
         menu = { e -> menuFor = e },
     )
 

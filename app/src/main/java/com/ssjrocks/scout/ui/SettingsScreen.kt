@@ -121,7 +121,6 @@ fun SettingsScreen(vm: MainViewModel) {
                 }
             }
             item { SwitchRow("Compact cards", "Small thumbnails instead of big pictures", s.compactCards) { v -> vm.repo.update { it.copy(compactCards = v) } } }
-            item { SwitchRow("Swipe actions", "Swipe right to save, left to hide", s.swipeActions) { v -> vm.repo.update { it.copy(swipeActions = v) } } }
 
             item { SectionTitle("Reading") }
             item {

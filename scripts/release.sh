@@ -14,9 +14,13 @@ if [[ "${1:-}" == "--no-build" ]]; then build=0; shift; fi
 notes="${1:?usage: scripts/release.sh [--no-build] NOTES.md}"
 [[ -f "$notes" ]] || { echo "no notes file: $notes" >&2; exit 2; }
 
+# Gradle 8.11 doesn't run on Java 24+ (the build PC's default became Java 25): use 21 if it's there.
+jdk=${JAVA_HOME:-}
+if [[ -z "$jdk" && -d /usr/lib/jvm/java-21-openjdk-amd64 ]]; then jdk=/usr/lib/jvm/java-21-openjdk-amd64; fi
+gradle=(env ${jdk:+JAVA_HOME=$jdk} ./gradlew --console=plain assembleRelease)
 if [[ $build == 1 ]]; then
-  if command -v heavy >/dev/null; then heavy -m 8G -- ./gradlew --console=plain assembleRelease
-  else ./gradlew --console=plain assembleRelease; fi
+  if command -v heavy >/dev/null; then heavy -m 8G -- "${gradle[@]}"
+  else "${gradle[@]}"; fi
 fi
 
 out=app/build/outputs/apk/release

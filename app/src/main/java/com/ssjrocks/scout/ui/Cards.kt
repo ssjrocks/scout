@@ -3,6 +3,9 @@ package com.ssjrocks.scout.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,17 +29,12 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,45 +63,12 @@ class CardActions(
     val openUrl: (String) -> Unit,
     val like: (Entry) -> Unit,
     val share: (Entry) -> Unit,
-    val save: (Entry) -> Unit,
-    val hide: (Entry) -> Unit,
     val menu: (Entry) -> Unit,
 )
 
+/** No swipe actions: they fired on slightly diagonal scrolls. Hide and save are in the ⋮ menu. */
 @Composable
-fun StoryCard(e: Entry, s: Settings, a: CardActions) {
-    if (!s.swipeActions) {
-        CardBody(e, s, a)
-        return
-    }
-    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.35f })
-    LaunchedEffect(state.currentValue) {
-        when (state.currentValue) {
-            SwipeToDismissBoxValue.StartToEnd -> { a.save(e); state.reset() }
-            SwipeToDismissBoxValue.EndToStart -> a.hide(e)
-            SwipeToDismissBoxValue.Settled -> {}
-        }
-    }
-    SwipeToDismissBox(
-        state = state,
-        backgroundContent = {
-            val toSave = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-            val color = if (toSave) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
-            Box(
-                Modifier.fillMaxSize().background(color).padding(horizontal = 28.dp),
-                contentAlignment = if (toSave) Alignment.CenterStart else Alignment.CenterEnd,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (toSave) Icons.Filled.Bookmark else Icons.Outlined.VisibilityOff, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (toSave) (if (e.state.saved > 0) "Unsave" else "Save") else "Hide")
-                }
-            }
-        },
-    ) {
-        CardBody(e, s, a)
-    }
-}
+fun StoryCard(e: Entry, s: Settings, a: CardActions) = CardBody(e, s, a)
 
 @Composable
 private fun CardBody(e: Entry, s: Settings, a: CardActions) {
@@ -111,6 +76,8 @@ private fun CardBody(e: Entry, s: Settings, a: CardActions) {
     val dim = s.dimRead && e.state.read > 0
     Column(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+            // Swallow sideways drags so they don't count as a tap that opens the story.
+            .draggable(rememberDraggableState {}, Orientation.Horizontal)
             .combinedClickable(onClick = { a.open(e) }, onLongClick = { a.menu(e) })
             .padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 2.dp)
             .alpha(if (dim) 0.62f else 1f),
